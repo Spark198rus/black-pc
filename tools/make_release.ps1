@@ -1,6 +1,6 @@
 # Packs the built loader into a release zip: dist\black-pc-<version>-win32.zip with one folder, port\, holding
-# black.exe, blackrt.dll, README.md and LICENSE.txt. Extracted next to the user's game
-# folder, port\black.exe finds ..\game and keeps what it writes in port\ (savedata\, black.ini, black.log, cache\).
+# black.exe, blackrt.dll, README.md, LICENSE.txt and recomplauncher.json (how RecompLauncher sets the
+# game up). Extracted next to the user's game folder, port\black.exe finds ..\game and keeps what it writes in port\ (savedata\, black.ini, black.log, cache\).
 # Nothing game-derived: the build's black.exe has no icon (tools\set_exe_icon.py only stamps local copies).
 # blackrt.pdb and blackrt.map go into a separate -symbols zip, kept to read crash reports of that build.
 # Build first: cmake --build loader\build\win32 --config RelWithDebInfo
@@ -24,6 +24,7 @@ New-Item -ItemType Directory -Force $port, $sym | Out-Null
 Copy-Item "$bin\black.exe", "$bin\blackrt.dll" $port
 Copy-Item "$root\README.md" "$port\README.md"
 Copy-Item "$root\LICENSE" "$port\LICENSE.txt"
+Copy-Item "$root\recomplauncher.json" "$port\recomplauncher.json"
 Copy-Item "$bin\blackrt.pdb", "$bin\blackrt.map" $sym
 
 Compress-Archive -Path "$stage\*" -DestinationPath "$dist\$name.zip" -Force
