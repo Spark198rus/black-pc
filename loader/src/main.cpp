@@ -68,6 +68,10 @@ void usage()
            "BLACK PC port " BLACK_VERSION "\n"
            "usage: black.exe [options] [path\\to\\default.xbe | game folder]\n"
            "  --info            print the XBE structure and exit\n"
+           "  --game <path>     the game folder or its default.xbe, as the path without an option (also --game=<path>)\n"
+           "  --data <dir>      folder for the port's own files: savedata, black.ini, black.log, cache, perf (also\n"
+           "                    --data=<dir>; default RECOMPLAUNCHER_DATA if set, else next to black.exe)\n"
+           "  --prepare         check the game's files without opening a window, print the result and exit\n"
            "  --hdd <dir>       host folder for the Xbox hard disk (saved games; default savedata next to black.exe)\n"
            "  --log <file>      log file (default black.log next to black.exe)\n"
            "  --symbols <csv>   functions.csv for names in logs (default notes\\functions.csv if present)\n"
@@ -124,7 +128,7 @@ void usage()
            "  --buf-mb N        weapon-data buffers of N MB for modded weapon files (default 0 = the original 0.88 MB)\n"
            "  --verbose         print the whole log on the console too (default: startup, errors, exit; all in the log file)\n";
     if (g_console) fputs(kUsage, stdout);
-    else if (!g_cfg.background) MessageBoxW(nullptr, widen(kUsage).c_str(), L"BLACK - command-line options", MB_OK);
+    else if (!g_cfg.background && !g_cfg.prepare) MessageBoxW(nullptr, widen(kUsage).c_str(), L"BLACK - command-line options", MB_OK);
 }
 
 bool parse_args()
@@ -140,6 +144,11 @@ bool parse_args()
             return true;
         };
         if (a == L"--info") g_cfg.info_only = true;
+        else if (a == L"--prepare") g_cfg.prepare = true;
+        else if (a == L"--game") { if (!next(target)) return false; }
+        else if (a.rfind(L"--game=", 0) == 0) target = a.substr(7);
+        else if (a == L"--data") { if (!next(g_cfg.port_dir)) return false; }
+        else if (a.rfind(L"--data=", 0) == 0) g_cfg.port_dir = a.substr(7);
         else if (a == L"--trace") g_cfg.trace = true;
         else if (a == L"--verbose") g_cfg.verbose = true;
         else if (a == L"--trace-d3d") g_trace_d3d = true;
@@ -348,11 +357,14 @@ bool parse_args()
     }
     LocalFree(argv);
     if (target.empty()) target = L"game\\default.xbe";
-    // The port keeps its own files beside black.exe (the release's port folder, next to game).
+    // The port keeps its own files beside black.exe (the release's port folder, next to game), unless --data or the
+    // launcher that started it (RecompLauncher sets RECOMPLAUNCHER_DATA) names another folder.
     wchar_t exe[MAX_PATH];
     DWORD n = GetModuleFileNameW(nullptr, exe, MAX_PATH);
     std::wstring exe_path(exe, n);
-    g_cfg.port_dir = exe_path.substr(0, exe_path.find_last_of(L"\\/"));
+    if (g_cfg.port_dir.empty())
+        if (const wchar_t *data = _wgetenv(L"RECOMPLAUNCHER_DATA")) g_cfg.port_dir = data;
+    if (g_cfg.port_dir.empty()) g_cfg.port_dir = exe_path.substr(0, exe_path.find_last_of(L"\\/"));
     // Started from a shortcut or another folder: if a relative game path is not found here, look for it
     // from black.exe's own folder upwards (port -> the folder with game; work\run -> work -> project root) and make
     // that folder current, so relative paths given on the command line (--hdd, --log) and notes\ resolve against it.
@@ -458,6 +470,29 @@ void startup_error(const std::string &text)
     if (!g_cfg.background) MessageBoxW(nullptr, widen(text).c_str(), L"BLACK can't start", MB_OK | MB_ICONERROR);
 }
 
+// --prepare: a launcher's setup step. Only the build check, on stdout and without a window: "progress <0-1> <text>"
+// lines, and for files the port cannot run "wrong-input game <reason>" with exit code 1. Writes nothing.
+int prepare()
+{
+    printf("progress 0 Checking default.xbe\n");
+    fflush(stdout);
+    std::string err;
+    int code = 1;
+    if (!g_xbe.load(g_cfg.xbe_path, err)) {
+        printf("wrong-input game Its default.xbe can't be read: %s.\n", err.c_str());
+    } else {
+        std::string hash = sha256_hex(g_xbe.data);
+        if (hash == kKnownXbeSha256 || hash == kPalXbeSha256) {
+            printf("progress 1 Ready to play\n");
+            code = 0;
+        } else {
+            printf("wrong-input game This isn't the USA (NTSC-U) or European (PAL) Xbox release of BLACK. The port runs only those two.\n");
+        }
+    }
+    fflush(stdout);
+    return code;
+}
+
 int run(void *reserve, unsigned reserve_size)
 {
     if (!parse_args()) {
@@ -475,6 +510,9 @@ int run(void *reserve, unsigned reserve_size)
         return 0;
     }
 
+    if (g_cfg.prepare) return prepare();
+
+    CreateDirectoryW(g_cfg.port_dir.c_str(), nullptr); // a new --data folder
     log_init(g_cfg.log_path);
     g_exit_event = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     logc("BLACK loader " BLACK_VERSION " (blackrt) - XBE %s, hdd %s, log %s%s%s", narrow(g_cfg.xbe_path).c_str(), narrow(g_cfg.hdd_dir).c_str(),
