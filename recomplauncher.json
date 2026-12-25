@@ -1,0 +1,233 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "Spark198rus/black-pc",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your copy of BLACK for Xbox, USA or Europe: the disc image (.iso), or its extracted folder with default.xbe",
+      "help": "A disc image is unpacked into the game's folder. An extracted folder stays where it is and is read from there.",
+      "formats": [
+        { "type": "file", "extensions": ["iso", "xiso"] },
+        { "type": "folder" }
+      ],
+      "check": { "file": "default.xbe", "xdvdfs": "default.xbe" },
+      "extract": "xdvdfs",
+      "dumps": [
+        { "name": "USA", "size": 7825162240, "crc32": "8007906b" },
+        { "name": "Europe", "size": 7825162240, "crc32": "5d28331e" }
+      ]
+    }
+  ],
+  "start": {
+    "program": ["black.exe"],
+    "args": ["--game={input:game}", "--data={data}"]
+  },
+  "prepare": {
+    "program": ["black.exe"],
+    "args": ["--prepare", "--game={input:game}", "--data={data}"],
+    "label": "Checking your copy of BLACK"
+  },
+  "saves": [
+    "{data}/savedata/Partition1",
+    "{data}/savedata/checkpoint.bin",
+    "{data}/black.ini"
+  ],
+  "config": [
+    { "id": "main", "format": "ini", "file": [{ "path": "{data}/black.ini" }] }
+  ],
+  "settings": [
+    {
+      "id": "resolution", "label": "Resolution", "group": "Video",
+      "help": "The size the game draws at. In fullscreen, a fixed height also switches the display to it when it can.",
+      "choices": [
+        { "label": "3x the Xbox (default)", "set": { "render": "scale" } },
+        { "label": "Window size", "set": { "render": "native" } },
+        { "label": "480p (Xbox)", "set": { "render": "480" } },
+        { "label": "576p", "set": { "render": "576" } },
+        { "label": "624p", "set": { "render": "624" } },
+        { "label": "720p", "set": { "render": "720" } },
+        { "label": "768p", "set": { "render": "768" } },
+        { "label": "900p", "set": { "render": "900" } },
+        { "label": "1080p", "set": { "render": "1080" } },
+        { "label": "1440p", "set": { "render": "1440" } },
+        { "label": "2160p", "set": { "render": "2160" } }
+      ],
+      "defaults": { "render": "scale" }
+    },
+    {
+      "id": "render_scale", "label": "Render Scale", "group": "Video",
+      "help": "The size the game draws at, as a share of the window. Only with Resolution on Window size.",
+      "slider": { "key": "render_factor", "min": 0.5, "max": 2, "step": 0.05, "format": "%.2f" },
+      "defaults": { "render_factor": "1.00" },
+      "when": { "render": "native" }
+    },
+    {
+      "id": "aa", "label": "Anti-Aliasing", "group": "Video",
+      "choices": [{ "label": "Off", "set": { "aa": "0" } }, { "label": "On", "set": { "aa": "1" } }],
+      "defaults": { "aa": "1" }
+    },
+    {
+      "id": "fov", "label": "Field of View", "group": "Video",
+      "help": "In degrees, side to side. The original is 70.",
+      "slider": { "key": "fov", "min": 70, "max": 120, "step": 2, "format": "%.1f" },
+      "defaults": { "fov": "70.0" }
+    },
+    {
+      "id": "brightness", "label": "Brightness", "group": "Video",
+      "slider": { "key": "gain", "min": 0.5, "max": 3, "step": 0.1, "format": "%.2f" },
+      "defaults": { "gain": "1.00" }
+    },
+    {
+      "id": "gamma", "label": "Gamma", "group": "Video",
+      "slider": { "key": "gamma", "min": 0.5, "max": 3, "step": 0.1, "format": "%.2f" },
+      "defaults": { "gamma": "1.00" }
+    },
+    {
+      "id": "fullscreen", "label": "Fullscreen", "group": "Display",
+      "choices": [{ "label": "Off", "set": { "fullscreen": "0" } }, { "label": "On", "set": { "fullscreen": "1" } }],
+      "defaults": { "fullscreen": "0" }
+    },
+    {
+      "id": "aspect", "label": "Aspect Ratio", "group": "Display",
+      "choices": [{ "label": "16:9", "set": { "widescreen": "1" } }, { "label": "4:3", "set": { "widescreen": "0" } }],
+      "defaults": { "widescreen": "1" }
+    },
+    {
+      "id": "fps", "label": "Frame Rate", "group": "Display",
+      "help": "The game was made for 30, so at 60 something may still run at the wrong speed. A PC that can't keep up runs it slower.",
+      "choices": [{ "label": "30 (original)", "set": { "fps": "30" } }, { "label": "60", "set": { "fps": "60" } }],
+      "defaults": { "fps": "60" }
+    },
+    {
+      "id": "seams", "label": "Fill Geometry Seams", "group": "Display", "advanced": true,
+      "help": "Fills the thin cracks between pieces of objects that can be destroyed.",
+      "choices": [{ "label": "Off", "set": { "seamfill": "0" } }, { "label": "On", "set": { "seamfill": "1" } }],
+      "defaults": { "seamfill": "1" }
+    },
+    {
+      "id": "effects", "label": "Effects at Xbox Size", "group": "Display", "advanced": true,
+      "help": "Draws the blur effects at the Xbox's own low resolution.",
+      "choices": [{ "label": "Off", "set": { "effectsnative": "0" } }, { "label": "On", "set": { "effectsnative": "1" } }],
+      "defaults": { "effectsnative": "0" }
+    },
+    {
+      "id": "speakers", "label": "Speakers", "group": "Audio and Movies",
+      "help": "Auto uses 5.1 on a 5.1 or 7.1 device, and on headphones with Windows Sonic or Dolby Atmos.",
+      "choices": [
+        { "label": "Auto", "set": { "speakers": "auto" } },
+        { "label": "Stereo", "set": { "speakers": "stereo" } },
+        { "label": "5.1 surround", "set": { "speakers": "5.1" } }
+      ],
+      "defaults": { "speakers": "auto" }
+    },
+    {
+      "id": "reverb", "label": "Room Reverb", "group": "Audio and Movies",
+      "choices": [
+        { "label": "Off", "set": { "reverb": "0" } },
+        { "label": "50%", "set": { "reverb": "1", "reverb_gain": "0.50" } },
+        { "label": "100%", "set": { "reverb": "1", "reverb_gain": "1.00" } },
+        { "label": "150%", "set": { "reverb": "1", "reverb_gain": "1.50" } },
+        { "label": "200%", "set": { "reverb": "1", "reverb_gain": "2.00" } }
+      ],
+      "defaults": { "reverb": "1", "reverb_gain": "1.00" }
+    },
+    {
+      "id": "movies", "label": "Skip Any Movie", "group": "Audio and Movies",
+      "help": "Off keeps the original rule: some movies can only be skipped once you've earned it.",
+      "choices": [{ "label": "Off", "set": { "skipanymovie": "0" } }, { "label": "On", "set": { "skipanymovie": "1" } }],
+      "defaults": { "skipanymovie": "1" }
+    },
+    {
+      "id": "language", "label": "Language", "group": "Audio and Movies",
+      "help": "European disc only. The USA disc is always in English.",
+      "choices": [
+        { "label": "Same as Windows", "set": { "language": "auto" } },
+        { "label": "English", "set": { "language": "en" } },
+        { "label": "Deutsch", "set": { "language": "de" } },
+        { "label": "Français", "set": { "language": "fr" } },
+        { "label": "Español", "set": { "language": "es" } },
+        { "label": "Italiano", "set": { "language": "it" } }
+      ],
+      "defaults": { "language": "auto" }
+    },
+    {
+      "id": "mouse_sens", "label": "Mouse Sensitivity", "group": "Controls",
+      "slider": { "key": "mouse_sens", "min": 0.25, "max": 6.5, "step": 0.25, "format": "%.3f" },
+      "defaults": { "mouse_sens": "2.000" }
+    },
+    {
+      "id": "mouse_invert", "label": "Invert Mouse", "group": "Controls",
+      "choices": [{ "label": "Off", "set": { "mouse_invert": "0" } }, { "label": "On", "set": { "mouse_invert": "1" } }],
+      "defaults": { "mouse_invert": "0" }
+    },
+    {
+      "id": "aim", "label": "Aim", "group": "Controls",
+      "choices": [{ "label": "Press to toggle (original)", "set": { "aim_hold": "0" } }, { "label": "Hold", "set": { "aim_hold": "1" } }],
+      "defaults": { "aim_hold": "0" }
+    },
+    {
+      "id": "sprint", "label": "Sprint", "group": "Controls",
+      "help": "Hold Left Shift to run faster. The original game has no sprint.",
+      "choices": [{ "label": "Off", "set": { "sprint": "0" } }, { "label": "On", "set": { "sprint": "1" } }],
+      "defaults": { "sprint": "0" }
+    },
+    {
+      "id": "autoaim", "label": "Auto-Aim", "group": "Controls",
+      "help": "The original game's pull of the view toward enemies.",
+      "choices": [{ "label": "Off", "set": { "autoaim": "0" } }, { "label": "On", "set": { "autoaim": "1" } }],
+      "defaults": { "autoaim": "0" }
+    },
+    {
+      "id": "reload_blur", "label": "Reload Blur", "group": "Tweaks",
+      "help": "The blur on the screen while you reload.",
+      "choices": [{ "label": "Off", "set": { "reloadblur": "0" } }, { "label": "On (original)", "set": { "reloadblur": "1" } }],
+      "defaults": { "reloadblur": "1" }
+    },
+    {
+      "id": "fast_menus", "label": "Fast Menus", "group": "Tweaks",
+      "help": "Menu animations twice as fast, at 60 fps.",
+      "choices": [{ "label": "Off", "set": { "fast_menus": "0" } }, { "label": "On", "set": { "fast_menus": "1" } }],
+      "defaults": { "fast_menus": "0" }
+    },
+    {
+      "id": "lean_angle", "label": "Lean Angle", "group": "Tweaks", "advanced": true,
+      "help": "How far the view tilts when you lean, in degrees.",
+      "slider": { "key": "lean_angle", "min": 0, "max": 25, "step": 1, "format": "%.1f" },
+      "defaults": { "lean_angle": "10.0" }
+    },
+    {
+      "id": "lean_distance", "label": "Lean Distance", "group": "Tweaks", "advanced": true,
+      "help": "How far the view moves to the side when you lean, in metres.",
+      "slider": { "key": "lean_offset", "min": 0, "max": 0.625, "step": 0.025, "format": "%.3f" },
+      "defaults": { "lean_offset": "0.350" }
+    },
+    {
+      "id": "weapon_buffers", "label": "Weapon Buffers", "group": "Tweaks", "advanced": true,
+      "help": "Room for the bigger weapon files some mods use.",
+      "choices": [
+        { "label": "Original", "set": { "weapon_buffers_mb": "0" } },
+        { "label": "2 MB", "set": { "weapon_buffers_mb": "2" } },
+        { "label": "4 MB", "set": { "weapon_buffers_mb": "4" } },
+        { "label": "8 MB", "set": { "weapon_buffers_mb": "8" } }
+      ],
+      "defaults": { "weapon_buffers_mb": "0" }
+    }
+  ],
+  "folders": {
+    "saves": [{ "path": "{data}/savedata" }],
+    "logs": [{ "path": "{data}" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Saves Folder", "open": "saves" },
+    { "id": "logs", "label": "Open Log Folder", "help": "black.log is the log of the last run.", "open": "logs" }
+  ],
+  "system": {
+    "windows": { "version": "8", "graphics": { "d3d9": "9" } },
+    "minimum": {
+      "os": "Windows 8, 8.1, 10 or 11",
+      "gpu": "A graphics card with Direct3D 9 (Shader Model 3)"
+    },
+    "notes": "The program is 32-bit and runs on 64-bit Windows. Windows 8.0 lacks the shader compiler (d3dcompiler_47.dll): install the DirectX End-User Runtime (June 2010) or update to 8.1.\nOn old laptops with Intel graphics (HD 4400 class) play at 30 fps."
+  }
+}
