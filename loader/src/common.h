@@ -38,7 +38,7 @@ constexpr NTSTATUS XSTATUS_INVALID_DEVICE_REQUEST = (NTSTATUS)0xC0000010;
 struct Config {
     std::wstring xbe_path;     // game\default.xbe
     std::wstring game_dir;     // directory holding default.xbe = \Device\CdRom0
-    std::wstring port_dir;     // black.exe's folder: the port's own files (savedata, black.ini, black.log, cache, perf)
+    std::wstring port_dir;     // the port's own files (savedata, black.ini, black.log, cache, perf): black.exe's folder, or --data
     std::wstring hdd_dir;      // host folder backing \Device\Harddisk0\PartitionN (default port_dir\savedata)
     std::wstring log_path;     // default port_dir\black.log
     std::wstring symbols_path; // optional functions.csv for crash reports
@@ -116,6 +116,7 @@ struct Config {
     bool ramp = true;          // apply the game's gamma ramp (fades, brightness); --no-ramp = identity
     bool aa = true;            // post-process anti-aliasing on the final picture (--no-aa, F9 toggles)
     bool info_only = false;    // print XBE info and exit
+    bool prepare = false;      // --prepare: check the game's files without a window and exit
     uint32_t buf_mb = 0;       // the two weapon-data buffers in MB (bigbuf.cpp; 0 = the game's 0.88 MB; PC SETTINGS, --buf-mb)
     bool force = false;        // run even if the XBE is not the build the address tables were made for
     unsigned timeout_s = 0;    // exit after N seconds (0 = never)

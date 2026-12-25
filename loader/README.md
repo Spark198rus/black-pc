@@ -22,7 +22,9 @@ loader\build\win32\RelWithDebInfo\black.exe --info game\default.xbe     # print 
 loader\build\win32\RelWithDebInfo\black.exe --timeout 30 game\default.xbe
 ```
 
-Options: `--hdd <dir>` (host folder for HDD partitions, default `savedata` next to black.exe), `--log <file>` (default
+Options: `--game <path>` (the game folder or its `default.xbe`, the same as the path on its own), `--data <dir>` (folder for
+everything the port writes; see below), `--prepare` (check the game's files without a window: prints `progress <0-1> <text>`,
+or `wrong-input game <reason>` and exits with 1), `--hdd <dir>` (host folder for HDD partitions, default `savedata` next to black.exe), `--log <file>` (default
 `black.log` next to black.exe),
 `--verbose` (the whole log on the console too), `--trace` (log every kernel call), `--strict` (stop at the first unimplemented kernel call), `--multicore`,
 `--symbols <functions.csv>` (default `notes\functions.csv`), `--force` (other, unsupported XBE builds),
@@ -44,7 +46,8 @@ filling of hairline cracks between geometry pieces (PC SETTINGS > DISPLAY).
 there (startup, setup errors, exit, crashes); the full log is in `black.log`.
 
 The port keeps its own files next to black.exe (the release's `port` folder): `savedata\` (the Xbox hard disk),
-`black.ini`, `black.log`, `cache\menus`, `perf\`. If the game is not found in the current folder, black.exe looks
+`black.ini`, `black.log`, `cache\menus`, `perf\`. `--data <dir>` puts all of it in another folder, and so does the
+`RECOMPLAUNCHER_DATA` environment variable, which RecompLauncher sets (`--data` wins). If the game is not found in the current folder, black.exe looks
 upwards from its own folder for `game\default.xbe` and makes that folder current (so it can be started from anywhere);
 relative paths given on the command line resolve against it.
 
