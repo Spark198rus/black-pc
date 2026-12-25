@@ -4,6 +4,8 @@
 
 # <a id="english"></a>BLACK PC port
 
+<a href="https://recomplauncher.com/game/black-pc"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 An unofficial native Windows port (and playable on Linux) of **BLACK** (Criterion Games, 2006), made from the original Xbox releases (NTSC-U and PAL Europe).
 
 `black.exe` loads your own copy of the game's `default.xbe` and runs the original x86 game code directly on the PC.
