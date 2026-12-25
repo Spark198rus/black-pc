@@ -21,7 +21,8 @@
   ],
   "start": {
     "program": ["black.exe"],
-    "args": ["--game={input:game}", "--data={data}"]
+    "args": ["--game={input:game}", "--data={data}"],
+    "opens": "game"
   },
   "prepare": {
     "program": ["black.exe"],
